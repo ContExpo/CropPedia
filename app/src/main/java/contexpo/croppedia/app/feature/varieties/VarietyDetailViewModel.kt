@@ -6,7 +6,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import contexpo.croppedia.app.core.navigation.Routes
+import contexpo.croppedia.app.data.model.SeedCode
 import contexpo.croppedia.app.data.model.Variety
+import contexpo.croppedia.app.data.repository.SeedCodeRepository
 import contexpo.croppedia.app.data.repository.VarietyRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,12 +26,15 @@ data class VarietyDetailUiState(
     val deleted: Boolean = false,
     /** Delete refused because sowing batches still reference the variety. */
     val deleteBlocked: Boolean = false,
+    /** Nursery codes that point to this variety (several codes can share one variety). */
+    val seedCodes: List<SeedCode> = emptyList(),
 )
 
 @HiltViewModel
 class VarietyDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: VarietyRepository,
+    seedCodeRepository: SeedCodeRepository,
 ) : ViewModel() {
 
     private val varietyId: Long = checkNotNull(savedStateHandle.get<Long>(Routes.ARG_VARIETY_ID)) {
@@ -43,6 +48,14 @@ class VarietyDetailViewModel @Inject constructor(
         viewModelScope.launch {
             repository.observeById(varietyId).collect { variety ->
                 _uiState.update { it.copy(isLoading = false, variety = variety) }
+            }
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            seedCodeRepository.observeByVariety(varietyId).collect { codes ->
+                _uiState.update { it.copy(seedCodes = codes) }
             }
         }
     }

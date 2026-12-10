@@ -47,14 +47,23 @@ fun ImportExportScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Storage Access Framework: the system file picker, no storage permission required.
-    val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) viewModel.onFileChosen(uri)
+    val openVarieties = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.onFileChosen(ImportKind.VARIETIES, uri)
     }
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) viewModel.onExportTo(uri)
+    val openSeedCodes = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.onFileChosen(ImportKind.SEED_CODES, uri)
     }
-    val templateLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) viewModel.onTemplateTo(uri)
+    val exportVarieties = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) viewModel.onExportTo(ImportKind.VARIETIES, uri)
+    }
+    val exportSeedCodes = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) viewModel.onExportTo(ImportKind.SEED_CODES, uri)
+    }
+    val templateVarieties = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) viewModel.onTemplateTo(ImportKind.VARIETIES, uri)
+    }
+    val templateSeedCodes = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) viewModel.onTemplateTo(ImportKind.SEED_CODES, uri)
     }
 
     val messageText = state.message?.let { fileMessageText(it) }
@@ -68,9 +77,25 @@ fun ImportExportScreen(
     Box(modifier.fillMaxSize()) {
         ImportExportContent(
             importState = state.importState,
-            onPickFile = { openLauncher.launch(arrayOf("*/*")) },
-            onExport = { exportLauncher.launch("croppedia-varieties-${LocalDate.now()}.csv") },
-            onTemplate = { templateLauncher.launch("varieties-template.csv") },
+            onPickFile = { kind ->
+                when (kind) {
+                    ImportKind.VARIETIES -> openVarieties.launch(arrayOf("*/*"))
+                    ImportKind.SEED_CODES -> openSeedCodes.launch(arrayOf("*/*"))
+                }
+            },
+            onExport = { kind ->
+                val today = LocalDate.now()
+                when (kind) {
+                    ImportKind.VARIETIES -> exportVarieties.launch("croppedia-varieties-$today.csv")
+                    ImportKind.SEED_CODES -> exportSeedCodes.launch("croppedia-seedcodes-$today.csv")
+                }
+            },
+            onTemplate = { kind ->
+                when (kind) {
+                    ImportKind.VARIETIES -> templateVarieties.launch("varieties-template.csv")
+                    ImportKind.SEED_CODES -> templateSeedCodes.launch("seedcodes-template.csv")
+                }
+            },
             onConfirmImport = viewModel::onConfirmImport,
             onDismissImport = viewModel::onDismissImport,
         )
@@ -81,9 +106,9 @@ fun ImportExportScreen(
 @Composable
 internal fun ImportExportContent(
     importState: ImportUiState,
-    onPickFile: () -> Unit,
-    onExport: () -> Unit,
-    onTemplate: () -> Unit,
+    onPickFile: (ImportKind) -> Unit,
+    onExport: (ImportKind) -> Unit,
+    onTemplate: (ImportKind) -> Unit,
     onConfirmImport: () -> Unit,
     onDismissImport: () -> Unit,
     modifier: Modifier = Modifier,
@@ -95,31 +120,15 @@ internal fun ImportExportContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = stringResource(R.string.import_export_section_varieties),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = stringResource(R.string.import_export_varieties_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                val busy = importState is ImportUiState.Working
-                Button(onClick = onPickFile, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.action_import_csv))
-                }
-                OutlinedButton(onClick = onExport, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.action_export_csv))
-                }
-                OutlinedButton(onClick = onTemplate, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.action_download_template))
-                }
-            }
+        val busy = importState is ImportUiState.Working
+        ImportKind.entries.forEach { kind ->
+            FormatCard(
+                kind = kind,
+                busy = busy,
+                onPickFile = { onPickFile(kind) },
+                onExport = { onExport(kind) },
+                onTemplate = { onTemplate(kind) },
+            )
         }
 
         when (importState) {
@@ -127,7 +136,7 @@ internal fun ImportExportContent(
             ImportUiState.Working -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            is ImportUiState.Preview -> PreviewCard(importState, onConfirmImport, onDismissImport)
+            is ImportUiState.Preview -> PreviewCard(importState.preview, onConfirmImport, onDismissImport)
             is ImportUiState.Done -> ReportCard(importState.report, onDismissImport)
             is ImportUiState.Failed -> FailureCard(importState.failure, onDismissImport)
         }
@@ -135,31 +144,77 @@ internal fun ImportExportContent(
 }
 
 @Composable
+private fun FormatCard(
+    kind: ImportKind,
+    busy: Boolean,
+    onPickFile: () -> Unit,
+    onExport: () -> Unit,
+    onTemplate: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = stringResource(
+                    when (kind) {
+                        ImportKind.VARIETIES -> R.string.import_export_section_varieties
+                        ImportKind.SEED_CODES -> R.string.import_export_section_seed_codes
+                    },
+                ),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(
+                    when (kind) {
+                        ImportKind.VARIETIES -> R.string.import_export_varieties_hint
+                        ImportKind.SEED_CODES -> R.string.import_export_seed_codes_hint
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onPickFile, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_import_csv))
+            }
+            OutlinedButton(onClick = onExport, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_export_csv))
+            }
+            OutlinedButton(onClick = onTemplate, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_download_template))
+            }
+        }
+    }
+}
+
+@Composable
 private fun PreviewCard(
-    preview: ImportUiState.Preview,
+    preview: ImportPreview,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val plan = preview.plan
     ResultCard(titleRes = R.string.import_preview_title) {
-        preview.fileName?.let { Text(stringResource(R.string.import_preview_file, it), style = MaterialTheme.typography.bodyMedium) }
+        preview.fileName?.let {
+            Text(stringResource(R.string.import_preview_file, it), style = MaterialTheme.typography.bodyMedium)
+        }
         Text(
-            text = stringResource(R.string.import_preview_summary, preview.parsed.delimiter.toString(), plan.rows.size),
+            text = stringResource(R.string.import_preview_summary, preview.delimiter.toString(), preview.dataRowCount),
             style = MaterialTheme.typography.bodyMedium,
         )
-        Counts(inserted = plan.insertCount, updated = plan.updateCount, skipped = plan.skipped.size)
+        Counts(inserted = preview.insertCount, updated = preview.updateCount, skipped = preview.skippedCount)
 
-        if (preview.parsed.unknownColumns.isNotEmpty()) {
+        if (preview.unknownColumns.isNotEmpty()) {
             Text(
-                text = stringResource(R.string.import_unknown_columns, preview.parsed.unknownColumns.joinToString(", ")),
+                text = stringResource(R.string.import_unknown_columns, preview.unknownColumns.joinToString(", ")),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.tertiary,
             )
         }
 
-        if (plan.rows.isNotEmpty()) {
+        if (preview.sampleRows.isNotEmpty()) {
             Text(stringResource(R.string.import_preview_rows_title), style = MaterialTheme.typography.titleSmall)
-            plan.rows.take(PREVIEW_ROWS).forEach { row ->
+            preview.sampleRows.forEach { row ->
                 val action = stringResource(
                     when (row.action) {
                         ImportAction.INSERT -> R.string.import_row_new
@@ -167,17 +222,17 @@ private fun PreviewCard(
                         ImportAction.SKIP -> R.string.import_row_skip
                     },
                 )
-                val name = row.name.ifEmpty { stringResource(R.string.import_unnamed) }
+                val label = row.label.ifEmpty { stringResource(R.string.import_unnamed) }
                 Text(
-                    text = stringResource(R.string.import_row_format, row.line, name, action),
+                    text = stringResource(R.string.import_row_format, row.line, label, action),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
 
-        Problems(plan.skipped)
+        Problems(preview.issues)
 
-        if (plan.importableCount == 0) {
+        if (preview.importableCount == 0) {
             Text(
                 text = stringResource(R.string.import_nothing_to_import),
                 style = MaterialTheme.typography.bodyMedium,
@@ -186,8 +241,16 @@ private fun PreviewCard(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
-            Button(onClick = onConfirm, enabled = plan.importableCount > 0) {
-                Text(stringResource(R.string.import_confirm, plan.importableCount))
+            Button(onClick = onConfirm, enabled = preview.importableCount > 0) {
+                Text(
+                    stringResource(
+                        when (preview.kind) {
+                            ImportKind.VARIETIES -> R.string.import_confirm
+                            ImportKind.SEED_CODES -> R.string.import_confirm_seed_codes
+                        },
+                        preview.importableCount,
+                    ),
+                )
             }
         }
     }
@@ -196,8 +259,8 @@ private fun PreviewCard(
 @Composable
 private fun ReportCard(report: ImportReport, onClose: () -> Unit) {
     ResultCard(titleRes = R.string.import_done_title) {
-        Counts(inserted = report.inserted, updated = report.updated, skipped = report.skipped.size)
-        Problems(report.skipped)
+        Counts(inserted = report.inserted, updated = report.updated, skipped = report.skipped)
+        Problems(report.issues)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Button(onClick = onClose) { Text(stringResource(R.string.action_close)) }
         }
@@ -242,8 +305,7 @@ private fun Counts(inserted: Int, updated: Int, skipped: Int) {
 
 /** Row-level problems (line number + what is wrong), capped so the card stays readable. */
 @Composable
-private fun Problems(skipped: List<PlannedRow>) {
-    val issues = skipped.flatMap { it.issues }
+private fun Problems(issues: List<CsvIssue>) {
     if (issues.isEmpty()) return
     Text(
         text = stringResource(R.string.import_problems_title),
@@ -275,6 +337,10 @@ private fun issueText(issue: CsvIssue): String {
         CsvIssueKind.INVALID_MONTH -> stringResource(R.string.issue_invalid_month, column, value)
         CsvIssueKind.RANGE -> stringResource(R.string.issue_range, column)
         CsvIssueKind.TOO_MANY_COLUMNS -> stringResource(R.string.issue_too_many_columns)
+        CsvIssueKind.CODE_MISSING -> stringResource(R.string.issue_code_missing)
+        CsvIssueKind.DUPLICATE_CODE_IN_FILE -> stringResource(R.string.issue_duplicate_code, value)
+        CsvIssueKind.LABEL_MISSING -> stringResource(R.string.issue_label_missing)
+        CsvIssueKind.UNKNOWN_VARIETY -> stringResource(R.string.issue_unknown_variety, value)
     }
 }
 
@@ -285,29 +351,52 @@ private fun failureText(failure: ImportFailure): String = when (failure.kind) {
     ImportFailureKind.TOO_LARGE -> stringResource(R.string.failure_too_large)
     ImportFailureKind.EMPTY -> stringResource(R.string.failure_empty)
     ImportFailureKind.MISSING_NAME_COLUMN -> stringResource(R.string.failure_missing_name)
+    ImportFailureKind.MISSING_CODE_COLUMN -> stringResource(R.string.failure_missing_code)
     ImportFailureKind.UNTERMINATED_QUOTE -> stringResource(R.string.failure_unterminated_quote, failure.line ?: 0)
     ImportFailureKind.IMPORT_FAILED -> stringResource(R.string.failure_import)
 }
 
 @Composable
 private fun fileMessageText(message: FileMessage): String = when (message.kind) {
-    FileMessageKind.EXPORTED -> stringResource(R.string.message_exported, message.count)
+    FileMessageKind.EXPORTED -> stringResource(
+        when (message.importKind) {
+            ImportKind.VARIETIES -> R.string.message_exported
+            ImportKind.SEED_CODES -> R.string.message_exported_seed_codes
+        },
+        message.count,
+    )
     FileMessageKind.TEMPLATE_SAVED -> stringResource(R.string.message_template_saved)
     FileMessageKind.FILE_WRITE_FAILED -> stringResource(R.string.message_file_write_failed)
 }
 
-private const val PREVIEW_ROWS = 5
 private const val MAX_PROBLEMS = 10
 
 @PreviewLightDark
 @Composable
 private fun ImportExportPreview() {
-    val parsed = parseVarietyCsv(varietyCsvTemplate() + "Basilico;;;;;;mar|apr;;;abc\r\n;Orfana\r\n")
-    val plan = buildImportPlan(parsed, emptyList())
+    val preview = ImportPreview(
+        kind = ImportKind.SEED_CODES,
+        fileName = "seedcodes.csv",
+        delimiter = ';',
+        dataRowCount = 3,
+        unknownColumns = listOf("colore"),
+        insertCount = 1,
+        updateCount = 1,
+        skippedCount = 1,
+        sampleRows = listOf(
+            PreviewRow(2, "P3", ImportAction.INSERT),
+            PreviewRow(3, "B1", ImportAction.UPDATE),
+            PreviewRow(4, "", ImportAction.SKIP),
+        ),
+        issues = listOf(
+            CsvIssue(2, CsvIssueKind.UNKNOWN_VARIETY, "varietyName", "Pomodoro rosso"),
+            CsvIssue(4, CsvIssueKind.CODE_MISSING, "code"),
+        ),
+    )
     CropPediaTheme {
         Surface {
             ImportExportContent(
-                importState = ImportUiState.Preview("varieties.csv", parsed, plan),
+                importState = ImportUiState.Preview(preview),
                 onPickFile = {},
                 onExport = {},
                 onTemplate = {},

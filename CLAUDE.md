@@ -12,15 +12,19 @@ App Android personale per la gestione dell'orto: knowledge base delle varietà, 
 - **Kotlin** + **Jetpack Compose** (Material 3)
 - **Room** (SQLite) come database locale — approccio **local-first**, l'app deve funzionare offline (nell'orto spesso non c'è campo)
 - **Navigation Compose**, architettura **MVVM** (ViewModel + StateFlow), repository per l'accesso ai dati
-- **Hilt** per la dependency injection (se risulta troppo pesante, Koin è accettabile: chiedere prima)
+- **Hilt** per la dependency injection (**deciso**; niente Koin). I `Worker` non usano `hilt-work`: accedono al grafo con un `@EntryPoint` (`WeatherWorkerEntryPoint`)
 - **DataStore** per le impostazioni
 - **WorkManager** per promemoria e notifiche
-- **Ktor client** o **Retrofit** per le chiamate di rete (AI, meteo)
+- **Ktor client** (motore OkHttp) + **kotlinx-serialization** per le chiamate di rete (meteo, AI); un solo `HttpClient` singleton fornito da `core/network/NetworkModule.kt`. Retrofit scartato
 - **Coil** per le foto
 - CSV: parser/writer RFC 4180 scritto in casa (`core/csv/Csv.kt`) al posto di `kotlin-csv`: dà numeri di riga esatti per il report, rilevamento del separatore e nessuna dipendenza in più
 - `minSdk` 26 circa, `targetSdk` l'ultimo stabile. Usare version catalog (`libs.versions.toml`).
 
 Non aggiungere librerie fuori da questa lista senza dirlo e motivarlo.
+
+## Persistenza: SQLite, non CSV
+
+Il database è **SQLite via Room**. Il CSV serve solo per importare/esportare (bulk, backup, round-trip). Le impostazioni (tema, località, allerte meteo, ultimo controllo meteo) stanno in **DataStore**.
 
 ## Ambiente di sviluppo
 
@@ -124,21 +128,29 @@ Obiettivo: un assistente che legge le varietà e le semine dell'utente e dice **
 - Gestire in modo esplicito errori di rete, timeout, rate limit, e mostrare lo stato di caricamento.
 - Fase successiva: diagnosi da foto (parassiti/malattie) e chat che interroga il database tramite tool.
 
+## Calendario e allerte meteo
+
+- **Calendario "cosa fare ora"** (`feature/calendar`): `buildCalendarReport(today, varieties, batches)` è una funzione pura e testata. Restituisce le varietà in finestra questo mese (semina/trapianto/raccolta, con l'indicazione "ultimo mese utile"), quelle che si aprono il mese dopo, e i lotti da controllare: germinazione in ritardo (oltre `germinationDaysMax`, 21 giorni se ignoto), germinati in attesa di trapianto da più di 28 giorni, germinati in stagione di trapianto, trapiantati da almeno `harvestDaysMin`. Sezione di navigazione dedicata (5 tab: Varietà, Sigle, Semenzaio, Calendario, Assistente).
+- **Località**: inserimento **manuale** (decisione presa; niente GPS/permessi di posizione). Si cerca per nome con la geocoding di Open-Meteo e si sceglie il risultato; salvata in DataStore (nome + coordinate).
+- **Meteo**: **Open-Meteo** (gratuito, senza chiave). Previsione giornaliera a 7 giorni: minima/massima, pioggia, raffiche.
+- **Allerte** (`feature/weather`): `WeatherCheckWorker` (WorkManager, periodico ogni giorno attorno alle 07:00, richiede rete) scarica la previsione dei prossimi 7 giorni e `computeAlerts` produce le allerte con soglie fisse (`AlertThresholds`): gelo ≤ 0 °C, caldo ≥ 35 °C, pioggia ≥ 20 mm/giorno, raffiche ≥ 60 km/h. Una notifica per allerta nuova: le chiavi `TIPO|data` già notificate sono salvate per non ripeterle. Può essere disattivato dalle impostazioni; "Controlla ora" aggiorna il calendario senza notificare. Soglie non ancora modificabili dall'utente.
+- Android 13+: il permesso `POST_NOTIFICATIONS` si chiede dalla schermata Impostazioni quando si attivano le allerte.
+
 ## Funzionalità e roadmap
 
 **MVP (in quest'ordine)**
 1. Scheletro progetto, tema Material 3, navigazione, database Room con le entità sopra, test sui DAO.
 2. Lista varietà con ricerca e filtri (categoria, mese di semina, tag) + scheda dettaglio + creazione/modifica manuale.
 3. Import/export CSV delle varietà (con anteprima e report).
-4. Tabella sigle (`SeedCode`): CRUD, ricerca veloce, import CSV, collegamento alla scheda.
-5. Tracker semenzaio (`SowingBatch`): creazione con sigla, cambio stato, età del lotto.
-6. Calendario colturale "cosa fare ora" calcolato localmente (finestre di semina/trapianto/raccolta).
+4. ✅ Tabella sigle (`SeedCode`): CRUD, ricerca veloce (icona lente in ogni schermata principale), import/export CSV, collegamento alla scheda (e sigle mostrate nella scheda varietà).
+5. ✅ Tracker semenzaio (`SowingBatch`): creazione con sigla, cambio stato (anche con un tocco), età del lotto.
+6. ✅ Calendario colturale "cosa fare ora" calcolato localmente + località manuale + allerte meteo giornaliere.
 7. Assistente AI sul contesto calcolato.
 
 **Dopo l'MVP**
-- Notifiche/promemoria con WorkManager
+- Altri promemoria con WorkManager (le allerte meteo ci sono già)
 - Diario con foto
-- Allerte meteo (gelo, caldo, pioggia)
+- Soglie delle allerte meteo modificabili
 - Mappa aiuole e rotazioni colturali (famiglie botaniche)
 - Inventario semi, raccolti e statistiche per varietà
 - Etichette stampabili con QR code (sigla → scheda)
@@ -163,8 +175,5 @@ Obiettivo: un assistente che legge le varietà e le semine dell'utente e dice **
 
 ## Decisioni ancora aperte
 
-- Nome del pacchetto (proposta: `it.<nome>.croppedia`)
-- Hilt vs Koin
-- Zona/località: inserimento manuale o geolocalizzazione (per calendario e meteo)
-- Provider meteo (es. Open-Meteo, gratuito e senza chiave)
+- Nome del pacchetto: in uso `contexpo.croppedia.app`
 - Campi extra della scheda varietà da aggiungere dopo aver visto i dati reali

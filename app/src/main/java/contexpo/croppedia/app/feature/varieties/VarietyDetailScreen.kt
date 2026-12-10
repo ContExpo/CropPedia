@@ -114,7 +114,7 @@ fun VarietyDetailScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.align(Alignment.Center),
                 )
-                else -> VarietyDetailBody(variety)
+                else -> VarietyDetailBody(variety, seedCodes = state.seedCodes.map { it.code })
             }
         }
     }
@@ -144,6 +144,7 @@ fun VarietyDetailScreen(
 internal fun VarietyDetailBody(
     variety: Variety,
     modifier: Modifier = Modifier,
+    seedCodes: List<String> = emptyList(),
 ) {
     Column(
         modifier = modifier
@@ -181,6 +182,14 @@ internal fun VarietyDetailBody(
                     activeColor = MaterialTheme.colorScheme.secondary,
                     onActiveColor = MaterialTheme.colorScheme.onSecondary,
                 )
+            }
+        }
+
+        if (seedCodes.isNotEmpty()) {
+            DetailSection(R.string.detail_section_seed_codes) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    seedCodes.forEach { TagPill(it) }
+                }
             }
         }
 

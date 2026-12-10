@@ -89,7 +89,23 @@ fun varietyCsvTemplate(): String = varietiesToCsv(listOf(TEMPLATE_EXAMPLE))
 
 // --- Parsing ---------------------------------------------------------------------------
 
-enum class CsvIssueKind { NAME_MISSING, DUPLICATE_IN_FILE, INVALID_NUMBER, INVALID_MONTH, RANGE, TOO_MANY_COLUMNS }
+enum class CsvIssueKind {
+    // varieties.csv
+    NAME_MISSING,
+    DUPLICATE_IN_FILE,
+    INVALID_NUMBER,
+    INVALID_MONTH,
+    RANGE,
+    TOO_MANY_COLUMNS,
+
+    // seedcodes.csv
+    CODE_MISSING,
+    DUPLICATE_CODE_IN_FILE,
+    LABEL_MISSING,
+
+    /** Not an error: the row is imported, but without a linked variety. */
+    UNKNOWN_VARIETY,
+}
 
 /** Problem found in a data row. [column] and [value] say where, when it applies. */
 data class CsvIssue(
@@ -100,7 +116,7 @@ data class CsvIssue(
 )
 
 /** The whole file cannot be imported. */
-enum class CsvFileError { EMPTY, MISSING_NAME_COLUMN }
+enum class CsvFileError { EMPTY, MISSING_NAME_COLUMN, MISSING_CODE_COLUMN }
 
 /**
  * Values of one CSV row. `null` means "column absent or cell empty": on update such a field is

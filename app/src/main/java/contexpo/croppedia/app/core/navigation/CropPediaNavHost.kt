@@ -8,8 +8,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import contexpo.croppedia.app.feature.ai.AssistantScreen
+import contexpo.croppedia.app.feature.calendar.CalendarScreen
 import contexpo.croppedia.app.feature.importexport.ImportExportScreen
 import contexpo.croppedia.app.feature.seedcodes.SeedCodesScreen
+import contexpo.croppedia.app.feature.settings.SettingsScreen
+import contexpo.croppedia.app.feature.sowing.BatchEditScreen
 import contexpo.croppedia.app.feature.sowing.SowingScreen
 import contexpo.croppedia.app.feature.varieties.VarietiesScreen
 import contexpo.croppedia.app.feature.varieties.VarietyDetailScreen
@@ -56,9 +59,30 @@ fun CropPediaNavHost(
                 },
             )
         }
-        composable(Routes.SEED_CODES) { SeedCodesScreen() }
-        composable(Routes.SOWING) { SowingScreen() }
+        composable(Routes.SEED_CODES) {
+            SeedCodesScreen(onOpenVariety = { id -> navController.navigate(Routes.varietyDetail(id)) })
+        }
+        composable(Routes.SOWING) {
+            SowingScreen(
+                onOpenBatch = { id -> navController.navigate(Routes.batchEdit(id)) },
+                onAddBatch = { navController.navigate(Routes.batchEdit(Routes.NEW_BATCH_ID)) },
+            )
+        }
+        composable(
+            Routes.BATCH_EDIT,
+            arguments = listOf(navArgument(Routes.ARG_BATCH_ID) { type = NavType.LongType }),
+        ) {
+            BatchEditScreen(onBack = { navController.navigateUp() })
+        }
+        composable(Routes.CALENDAR) {
+            CalendarScreen(
+                onOpenVariety = { id -> navController.navigate(Routes.varietyDetail(id)) },
+                onOpenBatch = { id -> navController.navigate(Routes.batchEdit(id)) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
+            )
+        }
         composable(Routes.ASSISTANT) { AssistantScreen() }
         composable(Routes.IMPORT_EXPORT) { ImportExportScreen() }
+        composable(Routes.SETTINGS) { SettingsScreen() }
     }
 }

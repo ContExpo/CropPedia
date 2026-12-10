@@ -3,31 +3,46 @@ package contexpo.croppedia.app.feature.importexport
 import androidx.room.withTransaction
 import contexpo.croppedia.app.data.local.CropPediaDatabase
 import contexpo.croppedia.app.data.local.dao.VarietyDao
-import contexpo.croppedia.app.data.model.Variety
 import javax.inject.Inject
 import javax.inject.Singleton
-
-/** Outcome of an executed import. */
-data class ImportReport(
-    val inserted: Int,
-    val updated: Int,
-    val skipped: List<PlannedRow>,
-)
 
 @Singleton
 class VarietyImportRepository @Inject constructor(
     private val database: CropPediaDatabase,
     private val dao: VarietyDao,
-) {
-    /** Dry run for the preview: reads the database but writes nothing. */
-    suspend fun plan(parsed: ParsedVarietyCsv): VarietyImportPlan = buildImportPlan(parsed, dao.getAll())
+) : CsvImporter {
+
+    override suspend fun prepare(text: String, fileName: String?): PrepareResult {
+        val parsed = parseVarietyCsv(text)
+        parsed.fileError?.let { return PrepareResult.Rejected(it) }
+
+        val plan = buildImportPlan(parsed, dao.getAll())
+        val preview = ImportPreview(
+            kind = ImportKind.VARIETIES,
+            fileName = fileName,
+            delimiter = parsed.delimiter,
+            dataRowCount = plan.rows.size,
+            unknownColumns = parsed.unknownColumns,
+            insertCount = plan.insertCount,
+            updateCount = plan.updateCount,
+            skippedCount = plan.skipped.size,
+            sampleRows = plan.rows.take(PREVIEW_ROWS).map { PreviewRow(it.line, it.name, it.action) },
+            issues = plan.rows.flatMap { it.issues },
+        )
+        return PrepareResult.Ready(
+            preview,
+            object : PendingImport {
+                override suspend fun execute(): ImportReport = applyImport(parsed)
+            },
+        )
+    }
 
     /**
-     * Applies the import in a single transaction: either every valid row is written or,
-     * on any database error, nothing is. The plan is recomputed inside the transaction so it
-     * reflects the data at the moment of writing.
+     * Applies the import in a single transaction: either every valid row is written or, on any
+     * database error, nothing is. The plan is recomputed inside the transaction so it reflects the
+     * data at the moment of writing.
      */
-    suspend fun execute(parsed: ParsedVarietyCsv): ImportReport = database.withTransaction {
+    private suspend fun applyImport(parsed: ParsedVarietyCsv): ImportReport = database.withTransaction {
         val plan = buildImportPlan(parsed, dao.getAll())
         val now = System.currentTimeMillis()
         for (row in plan.rows) {
@@ -38,8 +53,19 @@ class VarietyImportRepository @Inject constructor(
                 ImportAction.SKIP -> Unit
             }
         }
-        ImportReport(plan.insertCount, plan.updateCount, plan.skipped)
+        ImportReport(
+            kind = ImportKind.VARIETIES,
+            inserted = plan.insertCount,
+            updated = plan.updateCount,
+            skipped = plan.skipped.size,
+            issues = plan.rows.flatMap { it.issues },
+        )
     }
 
-    suspend fun allVarieties(): List<Variety> = dao.getAll()
+    override suspend fun export(): CsvExport {
+        val varieties = dao.getAll()
+        return CsvExport(varietiesToCsv(varieties), varieties.size)
+    }
+
+    override fun template(): String = varietyCsvTemplate()
 }

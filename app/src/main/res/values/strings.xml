@@ -150,6 +150,149 @@
     <string name="message_template_saved">Modello salvato.</string>
     <string name="message_file_write_failed">Impossibile salvare il file.</string>
 
+    <!-- Navigazione e azioni (sigle, semenzaio, calendario, impostazioni) -->
+    <string name="nav_calendar">Calendario</string>
+    <string name="settings_title">Impostazioni</string>
+    <string name="action_settings">Impostazioni</string>
+    <string name="action_quick_search">Ricerca rapida sigle</string>
+    <string name="action_ok">OK</string>
+    <string name="action_search">Cerca</string>
+    <string name="action_open_settings">Apri impostazioni</string>
+    <string name="action_add_seed_code">Aggiungi sigla</string>
+    <string name="action_add_batch">Nuovo lotto</string>
+    <string name="action_mark_germinated">Segna germinato</string>
+    <string name="action_mark_transplanted">Segna trapiantato</string>
+    <string name="action_mark_harvested">Segna raccolto</string>
+
+    <!-- Sigle -->
+    <string name="seed_codes_search_hint">Cerca sigla, nome o varietà</string>
+    <string name="seed_codes_empty_title">Ancora nessuna sigla</string>
+    <string name="seed_codes_empty_body">Aggiungi la prima sigla con il pulsante +, oppure importale da CSV.</string>
+    <string name="seed_codes_no_results_body">Nessuna sigla corrisponde alla ricerca.</string>
+    <string name="seed_code_new_title">Nuova sigla</string>
+    <string name="seed_code_edit_title">Modifica sigla</string>
+    <string name="seed_code_field_code">Sigla *</string>
+    <string name="seed_code_field_label">Nome leggibile *</string>
+    <string name="seed_code_field_notes">Note</string>
+    <string name="seed_code_variety_label">Scheda collegata</string>
+    <string name="seed_code_variety_none">Nessuna scheda</string>
+    <string name="seed_code_error_duplicate">Questa sigla esiste già</string>
+    <string name="seed_code_delete_title">Eliminare la sigla?</string>
+    <string name="seed_code_delete_body">La sigla «%1$s» verrà eliminata. La scheda della varietà non viene toccata.</string>
+    <string name="seed_code_no_variety">Senza scheda</string>
+    <string name="seed_code_opens_variety">Apre la scheda: %1$s</string>
+    <string name="detail_section_seed_codes">Sigle del semenzaio</string>
+    <string name="picker_variety_title">Scegli la varietà</string>
+    <string name="picker_variety_hint">Cerca per nome</string>
+    <string name="picker_variety_none">Nessuna scheda</string>
+    <string name="quick_search_title">Cerca sigla</string>
+    <string name="quick_search_hint">Sigla o nome</string>
+    <string name="quick_search_empty">Nessuna sigla trovata.</string>
+
+    <!-- Importa / Esporta: sigle -->
+    <string name="import_export_section_seed_codes">Sigle</string>
+    <string name="import_export_seed_codes_hint">Colonne: code;label;varietyName;notes. «varietyName» collega la sigla alla scheda con quel nome; se non esiste, la sigla viene importata senza scheda e segnalata. Le sigle già presenti (stessa sigla, maiuscole e minuscole uguali) vengono aggiornate solo nei campi compilati.</string>
+    <string name="import_confirm_seed_codes">Importa %1$d sigle</string>
+    <string name="issue_code_missing">sigla mancante</string>
+    <string name="issue_duplicate_code">sigla «%1$s» ripetuta nel file</string>
+    <string name="issue_label_missing">manca il nome leggibile (colonne «label» o «varietyName»)</string>
+    <string name="issue_unknown_variety">varietà «%1$s» non trovata: sigla importata senza scheda</string>
+    <string name="failure_missing_code">Nella prima riga manca la colonna «code».</string>
+    <string name="message_exported_seed_codes">Esportate %1$d sigle.</string>
+
+    <!-- Semenzaio -->
+    <string name="sowing_empty_title">Nessun lotto di semina</string>
+    <string name="sowing_empty_body">Registra la prima semina con il pulsante +.</string>
+    <string name="sowing_filter_empty_title">Nessun lotto qui</string>
+    <string name="sowing_filter_empty_body">Nessun lotto corrisponde a questo filtro.</string>
+    <string name="filter_batches_active">In semenzaio</string>
+    <string name="filter_batches_all">Tutti</string>
+    <string name="status_sown">Seminato</string>
+    <string name="status_germinated">Germinato</string>
+    <string name="status_transplanted">Trapiantato</string>
+    <string name="status_harvested">Raccolto</string>
+    <string name="status_failed">Fallito</string>
+    <string name="batch_variety_unknown">Varietà sconosciuta</string>
+    <string name="batch_code_format">Sigla %1$s</string>
+    <string name="batch_quantity_format">%1$d semi</string>
+    <string name="batch_age_format">Seminato il %1$s · %2$d gg fa</string>
+    <string name="batch_stage_germinated">Germinato da %1$d gg</string>
+    <string name="batch_stage_transplanted">Trapiantato da %1$d gg</string>
+    <string name="batch_germinated_of">Germinati: %1$d su %2$d</string>
+    <string name="batch_germinated_only">Germinati: %1$d</string>
+    <string name="batch_title_new">Nuovo lotto</string>
+    <string name="batch_title_edit">Modifica lotto</string>
+    <string name="batch_not_found">Lotto non trovato.</string>
+    <string name="batch_delete_title">Eliminare il lotto?</string>
+    <string name="batch_delete_body">Il lotto verrà eliminato definitivamente.</string>
+    <string name="batch_field_code">Sigla</string>
+    <string name="batch_code_found">Sigla trovata: %1$s</string>
+    <string name="batch_code_not_found">Sigla non trovata: scegli la varietà qui sotto</string>
+    <string name="batch_code_hint">Facoltativa: con la sigla la varietà si sceglie da sola</string>
+    <string name="batch_field_variety">Varietà *</string>
+    <string name="batch_variety_choose">Scegli la varietà</string>
+    <string name="batch_field_sowing_date">Data di semina</string>
+    <string name="batch_field_quantity">Quantità (semi)</string>
+    <string name="batch_field_location">Vassoio / cella</string>
+    <string name="batch_field_status">Stato</string>
+    <string name="batch_field_germination_date">Data di germinazione</string>
+    <string name="batch_field_germinated_count">Germinati (numero)</string>
+    <string name="batch_field_transplant_date">Data di trapianto</string>
+    <string name="batch_error_before_sowing">Prima della data di semina</string>
+    <string name="batch_error_before_germination">Prima della germinazione</string>
+    <string name="batch_error_above_quantity">Più dei semi seminati</string>
+
+    <!-- Calendario -->
+    <string name="calendar_today">Oggi · %1$s</string>
+    <string name="calendar_weather_title">Meteo · %1$s</string>
+    <string name="calendar_weather_none">Nessuna allerta nei prossimi 7 giorni.</string>
+    <string name="calendar_weather_checked">Controllato il %1$s</string>
+    <string name="calendar_weather_no_location">Imposta la località per vedere le allerte meteo dei prossimi 7 giorni.</string>
+    <string name="calendar_weather_not_checked">In attesa del primo controllo meteo (serve la connessione).</string>
+    <string name="calendar_empty_title">Niente in calendario</string>
+    <string name="calendar_empty_body">Imposta i mesi di semina, trapianto e raccolta nelle schede delle varietà per vedere cosa fare ora.</string>
+    <string name="calendar_section_sow">Da seminare ora</string>
+    <string name="calendar_section_transplant">Da trapiantare ora</string>
+    <string name="calendar_section_harvest">Da raccogliere ora</string>
+    <string name="calendar_section_batches">Lotti da controllare</string>
+    <string name="calendar_section_upcoming">Dal mese prossimo (%1$s)</string>
+    <string name="calendar_last_month">Ultimo mese utile</string>
+    <string name="calendar_without_months">%1$d varietà senza mesi impostati non compaiono nel calendario.</string>
+    <string name="calendar_batch_waiting">In attesa di trapianto da %1$d giorni</string>
+    <string name="calendar_batch_germination_overdue">Non ancora germinato dopo %1$d giorni</string>
+    <string name="calendar_batch_harvest_due">Trapiantato da %1$d giorni: controlla se è pronto da raccogliere</string>
+    <string name="calendar_batch_ready">Germinato da %1$d giorni: è la stagione del trapianto</string>
+
+    <!-- Meteo e allerte -->
+    <string name="alert_frost">Gelo %1$s: minima %2$d °C</string>
+    <string name="alert_heat">Caldo intenso %1$s: massima %2$d °C</string>
+    <string name="alert_rain">Pioggia forte %1$s: %2$d mm</string>
+    <string name="alert_wind">Vento forte %1$s: raffiche %2$d km/h</string>
+    <string name="weather_channel_name">Allerte meteo</string>
+    <string name="weather_channel_description">Gelo, caldo intenso, pioggia e vento forti previsti nei prossimi 7 giorni</string>
+    <string name="weather_notification_title">Allerta meteo · %1$s</string>
+    <string name="weather_error_offline">Nessuna connessione: riprova più tardi.</string>
+    <string name="weather_error_service">Il servizio meteo non risponde correttamente: riprova più tardi.</string>
+
+    <!-- Impostazioni -->
+    <string name="settings_section_location">Località</string>
+    <string name="settings_location_none">Nessuna località impostata.</string>
+    <string name="settings_location_coordinates">Lat. %1$.3f · Lon. %2$.3f</string>
+    <string name="settings_location_search_label">Nome del paese o della città</string>
+    <string name="settings_location_remove">Rimuovi</string>
+    <string name="settings_location_pick">Scegli il risultato giusto</string>
+    <string name="settings_location_no_results">Nessun luogo trovato.</string>
+    <string name="settings_section_alerts">Allerte meteo</string>
+    <string name="settings_alerts_switch">Controllo giornaliero</string>
+    <string name="settings_alerts_description">Ogni mattina controlla i prossimi 7 giorni (gelo fino a 0 °C, caldo da 35 °C, pioggia da 20 mm, raffiche da 60 km/h) e invia una notifica.</string>
+    <string name="settings_notifications_blocked">Le notifiche sono disattivate: senza non puoi ricevere le allerte.</string>
+    <string name="settings_notifications_allow">Consenti notifiche</string>
+    <string name="settings_alerts_need_location">Imposta una località per attivare le allerte.</string>
+    <string name="settings_last_check">Ultimo controllo: %1$s</string>
+    <string name="settings_check_now">Controlla ora</string>
+    <string name="settings_check_done_none">Nessuna allerta nei prossimi 7 giorni.</string>
+    <string name="settings_check_done_alerts">%1$d allerte nei prossimi 7 giorni: le trovi nel Calendario.</string>
+
     <!-- Valori dei campi a scelta (coincidono con quelli salvati / usati nel CSV) -->
     <string name="option_category_vegetable">ortaggio</string>
     <string name="option_category_herb">aromatica</string>
