@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CropPedia</string>
+
+    <!-- Navigazione principale -->
+    <string name="nav_varieties">Varietà</string>
+    <string name="nav_seed_codes">Sigle</string>
+    <string name="nav_sowing">Semenzaio</string>
+    <string name="nav_assistant">Assistente</string>
+
+    <!-- Titoli schermate -->
+    <string name="screen_varieties_title">Varietà</string>
+    <string name="screen_seed_codes_title">Sigle</string>
+    <string name="screen_sowing_title">Semenzaio</string>
+    <string name="screen_assistant_title">Assistente</string>
+    <string name="import_export_title">Importa / Esporta</string>
+
+    <!-- Azioni e descrizioni accessibilità -->
+    <string name="action_import_export">Importa / Esporta</string>
+    <string name="action_back">Indietro</string>
+
+    <!-- Segnaposto -->
+    <string name="placeholder_coming_soon">Questa schermata sarà disponibile a breve.</string>
+</resources>

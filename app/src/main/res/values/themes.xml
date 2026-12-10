@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Platform theme only (no Material Components View library needed): the real
+         look is defined by the Compose Material 3 theme. This one just covers the
+         window background before the first frame. -->
+    <style name="Theme.CropPedia" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
