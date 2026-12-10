@@ -3,25 +3,59 @@ package contexpo.croppedia.app.core.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import contexpo.croppedia.app.feature.ai.AssistantScreen
 import contexpo.croppedia.app.feature.importexport.ImportExportScreen
 import contexpo.croppedia.app.feature.seedcodes.SeedCodesScreen
 import contexpo.croppedia.app.feature.sowing.SowingScreen
 import contexpo.croppedia.app.feature.varieties.VarietiesScreen
+import contexpo.croppedia.app.feature.varieties.VarietyDetailScreen
+import contexpo.croppedia.app.feature.varieties.VarietyEditScreen
 
 @Composable
 fun CropPediaNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
 ) {
+    val varietyIdArgument = listOf(
+        navArgument(Routes.ARG_VARIETY_ID) { type = NavType.LongType },
+    )
+
     NavHost(
         navController = navController,
         startDestination = Routes.VARIETIES,
         modifier = modifier,
     ) {
-        composable(Routes.VARIETIES) { VarietiesScreen() }
+        composable(Routes.VARIETIES) {
+            VarietiesScreen(
+                onOpenVariety = { id -> navController.navigate(Routes.varietyDetail(id)) },
+                onAddVariety = { navController.navigate(Routes.varietyEdit(Routes.NEW_VARIETY_ID)) },
+            )
+        }
+        composable(Routes.VARIETY_DETAIL, arguments = varietyIdArgument) {
+            VarietyDetailScreen(
+                onBack = { navController.navigateUp() },
+                onEdit = { id -> navController.navigate(Routes.varietyEdit(id)) },
+            )
+        }
+        composable(Routes.VARIETY_EDIT, arguments = varietyIdArgument) {
+            VarietyEditScreen(
+                onBack = { navController.navigateUp() },
+                onSaved = { id, wasNew ->
+                    if (wasNew) {
+                        // Replace the form with the new variety's card.
+                        navController.navigate(Routes.varietyDetail(id)) {
+                            popUpTo(Routes.VARIETY_EDIT) { inclusive = true }
+                        }
+                    } else {
+                        navController.navigateUp()
+                    }
+                },
+            )
+        }
         composable(Routes.SEED_CODES) { SeedCodesScreen() }
         composable(Routes.SOWING) { SowingScreen() }
         composable(Routes.ASSISTANT) { AssistantScreen() }

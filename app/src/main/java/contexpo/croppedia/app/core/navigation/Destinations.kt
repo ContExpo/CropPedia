@@ -15,6 +15,17 @@ object Routes {
     const val SOWING = "sowing"
     const val ASSISTANT = "assistant"
     const val IMPORT_EXPORT = "import_export"
+
+    const val ARG_VARIETY_ID = "varietyId"
+    const val VARIETY_DETAIL = "variety/{$ARG_VARIETY_ID}"
+    const val VARIETY_EDIT = "variety_edit/{$ARG_VARIETY_ID}"
+
+    /** Id passed to the edit route to create a new variety. */
+    const val NEW_VARIETY_ID = -1L
+
+    fun varietyDetail(id: Long) = "variety/$id"
+
+    fun varietyEdit(id: Long) = "variety_edit/$id"
 }
 
 /** Destinations shown in the bottom navigation bar. */
