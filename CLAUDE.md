@@ -17,7 +17,7 @@ App Android personale per la gestione dell'orto: knowledge base delle varietà, 
 - **WorkManager** per promemoria e notifiche
 - **Ktor client** o **Retrofit** per le chiamate di rete (AI, meteo)
 - **Coil** per le foto
-- Libreria CSV: `kotlin-csv` (o OpenCSV)
+- CSV: parser/writer RFC 4180 scritto in casa (`core/csv/Csv.kt`) al posto di `kotlin-csv`: dà numeri di riga esatti per il report, rilevamento del separatore e nessuna dipendenza in più
 - `minSdk` 26 circa, `targetSdk` l'ultimo stabile. Usare version catalog (`libs.versions.toml`).
 
 Non aggiungere librerie fuori da questa lista senza dirlo e motivarlo.
@@ -37,6 +37,7 @@ Non aggiungere librerie fuori da questa lista senza dirlo e motivarlo.
 |---|---|---|
 | `id` | Long PK autogenerate | |
 | `name` | String | Nome varietà, es. "Pomodoro Cuore di Bue". **Chiave naturale** per l'upsert da CSV (confronto normalizzato: trim, minuscolo, senza accenti) |
+| `nameNormalized` | String | Forma normalizzata di `name` (indice **unique**): calcolata dal repository a ogni salvataggio, non va impostata a mano. Migrazione 1→2 la popola; in caso di nomi duplicati preesistenti aggiunge `#id` |
 | `species` | String? | Nome scientifico, es. *Solanum lycopersicum* |
 | `family` | String? | Famiglia botanica (serve per le rotazioni) |
 | `category` | String? | ortaggio, aromatica, fiore, ecc. |

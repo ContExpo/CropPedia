@@ -108,6 +108,48 @@
     <string name="dialog_discard_title">Scartare le modifiche?</string>
     <string name="dialog_discard_body">Le modifiche non salvate andranno perse.</string>
 
+    <!-- Importa / Esporta -->
+    <string name="import_export_section_varieties">Varietà</string>
+    <string name="import_export_varieties_hint">File CSV in UTF-8, con separatore «;» o «,». La prima riga contiene i nomi delle colonne. Le varietà già presenti (stesso nome) vengono aggiornate solo nei campi compilati nel file: nulla viene cancellato.</string>
+    <string name="action_import_csv">Importa da CSV</string>
+    <string name="action_export_csv">Esporta in CSV</string>
+    <string name="action_download_template">Scarica CSV modello</string>
+    <string name="action_close">Chiudi</string>
+    <string name="import_preview_title">Anteprima importazione</string>
+    <string name="import_preview_file">File: %1$s</string>
+    <string name="import_preview_summary">Separatore «%1$s» · %2$d righe di dati</string>
+    <string name="import_counts">Nuove: %1$d · Aggiornate: %2$d · Saltate: %3$d</string>
+    <string name="import_unknown_columns">Colonne ignorate: %1$s</string>
+    <string name="import_preview_rows_title">Prime righe</string>
+    <string name="import_row_format">Riga %1$d · %2$s · %3$s</string>
+    <string name="import_row_new">nuova</string>
+    <string name="import_row_update">aggiorna</string>
+    <string name="import_row_skip">saltata</string>
+    <string name="import_unnamed">(senza nome)</string>
+    <string name="import_problems_title">Problemi</string>
+    <string name="import_problems_more">…e altri %1$d</string>
+    <string name="import_nothing_to_import">Nessuna riga valida da importare.</string>
+    <string name="import_confirm">Importa %1$d varietà</string>
+    <string name="import_done_title">Importazione completata</string>
+    <string name="import_failed_title">Importazione non possibile</string>
+    <string name="issue_format">Riga %1$d: %2$s</string>
+    <string name="issue_name_missing">nome mancante</string>
+    <string name="issue_duplicate">nome ripetuto nel file</string>
+    <string name="issue_invalid_number">numero non valido in «%1$s» (%2$s)</string>
+    <string name="issue_invalid_month">mese non valido in «%1$s» (%2$s)</string>
+    <string name="issue_range">in «%1$s» il massimo è minore del minimo</string>
+    <string name="issue_too_many_columns">più colonne dell\'intestazione</string>
+    <string name="failure_cannot_read">Impossibile leggere il file.</string>
+    <string name="failure_not_utf8">Il file non è in UTF-8. In Excel salva come «CSV UTF-8 (delimitato dal separatore di elenco)».</string>
+    <string name="failure_too_large">Il file è troppo grande (massimo 5 MB).</string>
+    <string name="failure_empty">Il file è vuoto.</string>
+    <string name="failure_missing_name">Nella prima riga manca la colonna «name».</string>
+    <string name="failure_unterminated_quote">Virgolette non chiuse a partire dalla riga %1$d.</string>
+    <string name="failure_import">Importazione non riuscita: nessun dato è stato modificato.</string>
+    <string name="message_exported">Esportate %1$d varietà.</string>
+    <string name="message_template_saved">Modello salvato.</string>
+    <string name="message_file_write_failed">Impossibile salvare il file.</string>
+
     <!-- Valori dei campi a scelta (coincidono con quelli salvati / usati nel CSV) -->
     <string name="option_category_vegetable">ortaggio</string>
     <string name="option_category_herb">aromatica</string>

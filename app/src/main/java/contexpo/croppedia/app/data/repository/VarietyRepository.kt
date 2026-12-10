@@ -25,17 +25,21 @@ class VarietyRepository @Inject constructor(
      * True if another variety already uses [name], comparing the normalized form
      * (trim, lowercase, no accents). [excludeId] skips the variety being edited.
      */
-    suspend fun isNameTaken(name: String, excludeId: Long = 0): Boolean {
-        val key = name.normalizeForSearch()
-        return dao.getAll().any { it.id != excludeId && it.name.normalizeForSearch() == key }
-    }
+    suspend fun isNameTaken(name: String, excludeId: Long = 0): Boolean =
+        dao.countByNormalizedName(name.normalizeForSearch(), excludeId) > 0
 
     /** Inserts a new variety and returns its id. */
-    suspend fun add(variety: Variety): Long = dao.insert(variety)
+    suspend fun add(variety: Variety): Long =
+        dao.insert(variety.copy(nameNormalized = variety.name.normalizeForSearch()))
 
     /** Updates an existing variety, refreshing [Variety.updatedAt]. */
     suspend fun update(variety: Variety) {
-        dao.update(variety.copy(updatedAt = System.currentTimeMillis()))
+        dao.update(
+            variety.copy(
+                nameNormalized = variety.name.normalizeForSearch(),
+                updatedAt = System.currentTimeMillis(),
+            ),
+        )
     }
 
     suspend fun delete(variety: Variety) = dao.delete(variety)

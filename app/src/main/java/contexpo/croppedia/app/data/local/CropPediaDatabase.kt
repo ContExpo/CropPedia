@@ -19,7 +19,7 @@ import contexpo.croppedia.app.data.model.Variety
         SowingBatch::class,
         JournalEntry::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

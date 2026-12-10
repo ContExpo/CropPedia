@@ -31,6 +31,10 @@ interface VarietyDao {
     @Query("SELECT COUNT(*) FROM varieties")
     suspend fun count(): Int
 
+    /** Varieties with this natural key, ignoring [excludeId] (the one being edited). */
+    @Query("SELECT COUNT(*) FROM varieties WHERE nameNormalized = :key AND id != :excludeId")
+    suspend fun countByNormalizedName(key: String, excludeId: Long): Int
+
     @Insert
     suspend fun insert(variety: Variety): Long
 
