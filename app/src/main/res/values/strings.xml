@@ -18,7 +18,104 @@
     <!-- Azioni e descrizioni accessibilità -->
     <string name="action_import_export">Importa / Esporta</string>
     <string name="action_back">Indietro</string>
+    <string name="action_theme_to_light">Passa al tema chiaro</string>
+    <string name="action_theme_to_dark">Passa al tema scuro</string>
+    <string name="action_add_variety">Aggiungi varietà</string>
+    <string name="action_edit">Modifica</string>
+    <string name="action_delete">Elimina</string>
+    <string name="action_save">Salva</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="action_discard">Scarta</string>
+    <string name="action_clear">Cancella</string>
+    <string name="action_reset_filters">Azzera filtri</string>
 
     <!-- Segnaposto -->
     <string name="placeholder_coming_soon">Questa schermata sarà disponibile a breve.</string>
+
+    <!-- Lista varietà -->
+    <string name="varieties_search_hint">Cerca nome, specie, famiglia, tag</string>
+    <string name="varieties_empty_title">Ancora nessuna varietà</string>
+    <string name="varieties_empty_body">Aggiungi la prima varietà con il pulsante +.</string>
+    <string name="varieties_no_results_title">Nessun risultato</string>
+    <string name="varieties_no_results_body">Nessuna varietà corrisponde alla ricerca e ai filtri attivi.</string>
+    <string name="varieties_count">%1$d di %2$d varietà</string>
+    <string name="variety_card_sowing">Semina: %1$s</string>
+    <string name="filter_category">Categoria</string>
+    <string name="filter_sowing_month">Mese di semina</string>
+    <string name="filter_tag">Tag</string>
+    <string name="filter_any">Qualsiasi</string>
+
+    <!-- Dettaglio varietà -->
+    <string name="detail_not_found">Varietà non trovata.</string>
+    <string name="detail_section_calendar">Calendario</string>
+    <string name="detail_section_cultivation">Coltivazione</string>
+    <string name="detail_section_companions">Consociazioni</string>
+    <string name="detail_section_other">Altro</string>
+    <string name="label_sowing">Semina</string>
+    <string name="label_transplant">Trapianto</string>
+    <string name="label_harvest">Raccolta</string>
+    <string name="label_species">Specie</string>
+    <string name="label_family">Famiglia</string>
+    <string name="label_category">Categoria</string>
+    <string name="label_description">Descrizione</string>
+    <string name="label_cultivation_notes">Note di coltivazione</string>
+    <string name="label_sowing_depth">Profondità di semina</string>
+    <string name="label_spacing_plant">Distanza sulla fila</string>
+    <string name="label_spacing_row">Distanza tra le file</string>
+    <string name="label_sun">Esposizione</string>
+    <string name="label_water">Acqua</string>
+    <string name="label_soil">Terreno</string>
+    <string name="label_germination">Germinazione</string>
+    <string name="label_harvest_time">Tempo alla raccolta</string>
+    <string name="label_companions">Favorevoli</string>
+    <string name="label_antagonists">Sfavorevoli</string>
+    <string name="label_pests">Parassiti e malattie</string>
+    <string name="label_seed_source">Provenienza semi</string>
+    <string name="label_tags">Tag</string>
+    <string name="label_notes">Note personali</string>
+    <string name="format_cm">%1$s cm</string>
+    <string name="format_days">%1$d gg</string>
+    <string name="format_days_range">%1$d–%2$d gg</string>
+    <string name="months_none">nessun mese</string>
+
+    <!-- Eliminazione -->
+    <string name="dialog_delete_title">Eliminare la varietà?</string>
+    <string name="dialog_delete_body">«%1$s» verrà eliminata definitivamente. Le sigle collegate resteranno senza scheda.</string>
+    <string name="error_delete_blocked">Impossibile eliminare: ci sono lotti di semina collegati a questa varietà.</string>
+
+    <!-- Modulo varietà -->
+    <string name="form_title_new">Nuova varietà</string>
+    <string name="form_title_edit">Modifica varietà</string>
+    <string name="form_section_main">Dati principali</string>
+    <string name="form_section_calendar">Calendario (mesi)</string>
+    <string name="form_section_cultivation">Coltivazione</string>
+    <string name="form_section_companions">Consociazioni e difese</string>
+    <string name="form_section_other">Altro</string>
+    <string name="form_name">Nome *</string>
+    <string name="form_hint_multi">Separati da virgola</string>
+    <string name="form_sowing_depth">Profondità di semina (cm)</string>
+    <string name="form_spacing_plant">Distanza sulla fila (cm)</string>
+    <string name="form_spacing_row">Distanza tra le file (cm)</string>
+    <string name="form_germination_min">Germinazione min (giorni)</string>
+    <string name="form_germination_max">Germinazione max (giorni)</string>
+    <string name="form_harvest_min">Raccolta min (giorni)</string>
+    <string name="form_harvest_max">Raccolta max (giorni)</string>
+    <string name="error_required">Campo obbligatorio</string>
+    <string name="error_duplicate">Esiste già una varietà con questo nome</string>
+    <string name="error_invalid_number">Numero non valido</string>
+    <string name="error_range">Il massimo non può essere minore del minimo</string>
+    <string name="error_save_failed">Salvataggio non riuscito. Riprova.</string>
+    <string name="dialog_discard_title">Scartare le modifiche?</string>
+    <string name="dialog_discard_body">Le modifiche non salvate andranno perse.</string>
+
+    <!-- Valori dei campi a scelta (coincidono con quelli salvati / usati nel CSV) -->
+    <string name="option_category_vegetable">ortaggio</string>
+    <string name="option_category_herb">aromatica</string>
+    <string name="option_category_flower">fiore</string>
+    <string name="option_sun_full">pieno sole</string>
+    <string name="option_sun_partial">mezz\'ombra</string>
+    <string name="option_sun_shade">ombra</string>
+    <string name="option_water_low">basso</string>
+    <string name="option_water_medium">medio</string>
+    <string name="option_water_high">alto</string>
 </resources>
